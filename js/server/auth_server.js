@@ -29,6 +29,10 @@ const AuthServer = {
                 this.handleLogin(request, callback);
             } else if (url === CONFIG.API.PROFILE && request.method === 'GET') {
                 this.handleProfile(request, callback);
+            } else if (url === CONFIG.API.LOGOUT && request.method === 'POST') {
+                this.handleLogout(request, callback);
+            } else if (url === CONFIG.API.UPDATE_SUBJECTS && request.method === 'PUT') {
+                this.handleUpdateSubjects(request, callback);
             } else {
                 // Unknown endpoint
                 this.sendResponse(callback, CONFIG.STATUS.NOT_FOUND, false, 
@@ -85,6 +89,7 @@ const AuthServer = {
             id: newUser.id,
             email: newUser.email,
             name: newUser.name,
+            subjects: newUser.subjects,
             createdAt: newUser.createdAt
         };
         
@@ -132,6 +137,7 @@ const AuthServer = {
             id: user.id,
             email: user.email,
             name: user.name,
+            subjects: user.subjects,
             createdAt: user.createdAt
         };
         
@@ -172,7 +178,48 @@ const AuthServer = {
         }
 
         this.sendResponse(callback, CONFIG.STATUS.OK, true, 'Profile retrieved', {
-            user: { id: user.id, email: user.email, name: user.name }
+            user: { id: user.id, email: user.email, name: user.name, subjects: user.subjects }
+        });
+    },
+
+    /**
+     * Handle POST /api/auth/logout — clear session cookies
+     */
+    handleLogout: function(request, callback) {
+        Utils.log('AuthServer', 'Handling logout request');
+        if (typeof CookieManager !== 'undefined') {
+            CookieManager.delete(COOKIE_NAMES.USER_ID);
+            CookieManager.delete(COOKIE_NAMES.USER_EMAIL);
+        }
+        this.sendResponse(callback, CONFIG.STATUS.OK, true, 'Logged out successfully', null);
+    },
+
+    /**
+     * Handle PUT /api/auth/subjects — update user's subject list
+     */
+    handleUpdateSubjects: function(request, callback) {
+        Utils.log('AuthServer', 'Handling update subjects request');
+
+        const userId = request.headers[CONFIG.HEADERS.USER_ID];
+        if (!userId) {
+            return this.sendResponse(callback, CONFIG.STATUS.UNAUTHORIZED, false,
+                CONFIG.MESSAGES.UNAUTHORIZED_ACCESS, null);
+        }
+
+        const data = Utils.parseJSON(request.body);
+        if (!data || !Array.isArray(data.subjects)) {
+            return this.sendResponse(callback, CONFIG.STATUS.BAD_REQUEST, false,
+                'Invalid subjects data', null);
+        }
+
+        const updatedUser = UsersDB.updateUser(userId, { subjects: data.subjects });
+        if (!updatedUser) {
+            return this.sendResponse(callback, CONFIG.STATUS.NOT_FOUND, false,
+                CONFIG.MESSAGES.USER_NOT_FOUND, null);
+        }
+
+        this.sendResponse(callback, CONFIG.STATUS.OK, true, 'Subjects updated', {
+            subjects: updatedUser.subjects
         });
     },
 

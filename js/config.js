@@ -11,6 +11,8 @@ const CONFIG = {
         REGISTER: '/api/auth/register',
         LOGIN: '/api/auth/login',
         PROFILE: '/api/auth/profile',
+        LOGOUT: '/api/auth/logout',
+        UPDATE_SUBJECTS: '/api/auth/subjects',
         
         TASKS: '/api/tasks',
         TASK_BY_ID: (id) => `/api/tasks/${id}`
@@ -27,8 +29,7 @@ const CONFIG = {
     STORAGE: {
         USERS_KEY: 'study_planner_users',
         TASKS_KEY: 'study_planner_tasks',
-        CURRENT_USER_KEY: 'study_planner_current_user',
-        SUBJECTS_KEY: 'study_planner_subjects'
+        CURRENT_USER_KEY: 'study_planner_current_user'
     },
     
     // HTTP Status Codes

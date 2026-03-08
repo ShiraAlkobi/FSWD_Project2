@@ -53,6 +53,7 @@ const UsersDB = {
             email: userData.email.toLowerCase(),
             password: userData.password, // In real app, this should be hashed!
             name: userData.name || '',
+            subjects: userData.subjects || ['Mathematics', 'Physics', 'Computer Science', 'Literature', 'History'],
             createdAt: Utils.getCurrentTimestamp(),
             updatedAt: Utils.getCurrentTimestamp()
         };

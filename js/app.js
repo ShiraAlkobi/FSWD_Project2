@@ -138,11 +138,17 @@ const app = {
     },
 
 
-    handleLogout: function() {
+    handleLogout: async function() {
         Utils.log('App', 'Logging out...');
+        try {
+            await ClientAPI.sendRequest('POST', CONFIG.API.LOGOUT, {
+                headers: this._authHeaders()
+            });
+        } catch (error) {
+            Utils.log('App', 'Logout request failed', error);
+        }
         this.currentUserId = null;
         this.currentUser   = null;
-        AuthServer.logout();
         this.navigate('login');
     },
 
@@ -150,9 +156,11 @@ const app = {
     //  Task CRUD (via network)
     // ══════════════════════════════════════════
 
-    loadTasks: async function() {
+    loadTasks: async function(attempt) {
         if (!this.isLoggedIn()) return;
-        Utils.log('App', 'Loading tasks...');
+        attempt = attempt || 1;
+        const maxRetries = 3;
+        Utils.log('App', 'Loading tasks... (attempt ' + attempt + ')');
         try {
             const res = await ClientAPI.sendRequest('GET', CONFIG.API.TASKS, {
                 headers: this._authHeaders()
@@ -161,9 +169,14 @@ const app = {
             Utils.log('App', 'Loaded ' + this.tasks.length + ' tasks');
             this.applyFiltersAndRender();
         } catch (error) {
-            Utils.log('App', 'Failed to load tasks', error);
-            this.tasks = [];
-            this.applyFiltersAndRender();
+            Utils.log('App', 'Failed to load tasks (attempt ' + attempt + ')', error);
+            if (attempt < maxRetries) {
+                alert('Failed to load tasks. Retrying... (attempt ' + (attempt + 1) + '/' + maxRetries + ')');
+                this.loadTasks(attempt + 1);
+            } else {
+                alert('Failed to load tasks after ' + maxRetries + ' attempts. Please try again later.');
+                this.applyFiltersAndRender();
+            }
         }
     },
 
@@ -253,6 +266,15 @@ const app = {
         document.getElementById('profileCircle').textContent = initials;
         document.getElementById('profileName').textContent = this.currentUser.name;
         document.getElementById('profileEmail').textContent = this.currentUser.email;
+
+        // Reset filters whenever dashboard loads
+        this.searchQuery = '';
+        this.filterPriority = 'all';
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = '';
+        const filterSelect = document.getElementById('filterPriority');
+        if (filterSelect) filterSelect.value = 'all';
+
         this.loadTasks();
     },
 
@@ -385,16 +407,21 @@ const app = {
     _defaultSubjects: ['Mathematics', 'Physics', 'Computer Science', 'Literature', 'History'],
 
     getSubjects: function() {
-        if (!this.currentUserId) return this._defaultSubjects;
-        const key = CONFIG.STORAGE.SUBJECTS_KEY + '_' + this.currentUserId;
-        const stored = DB_API.get(key);
-        return stored || this._defaultSubjects.slice();
+        if (!this.currentUser || !this.currentUser.subjects) return this._defaultSubjects.slice();
+        return this.currentUser.subjects;
     },
 
-    saveSubjects: function(subjects) {
+    saveSubjects: async function(subjects) {
         if (!this.currentUserId) return;
-        const key = CONFIG.STORAGE.SUBJECTS_KEY + '_' + this.currentUserId;
-        DB_API.set(key, subjects);
+        this.currentUser.subjects = subjects;
+        try {
+            await ClientAPI.sendRequest('PUT', CONFIG.API.UPDATE_SUBJECTS, {
+                headers: this._authHeaders({ [CONFIG.HEADERS.CONTENT_TYPE]: CONFIG.HEADERS.CONTENT_TYPE_JSON }),
+                body: JSON.stringify({ subjects: subjects })
+            });
+        } catch (error) {
+            Utils.log('App', 'Failed to save subjects', error);
+        }
     },
 
     addSubject: function(name) {
@@ -494,7 +521,8 @@ const app = {
         const temp = document.getElementById('task-detail-modal');
         const clone = temp.content.cloneNode(true);
         clone.getElementById('modalTitle').textContent = task.title;
-        clone.getElementById('modalDesc').textContent = task.description || 'No additional details provided.';
+        clone.getElementById('modalSubject').textContent = task.subject;
+        clone.getElementById('modalDesc').textContent = task.description || '';
         clone.getElementById('modalDate').innerHTML = `<i class="fa-regular fa-calendar"></i> Due: ${new Date(task.dueDate).toLocaleDateString('en-US', {dateStyle: 'full'})}`;
         const badge = document.createElement('span');
         badge.className = `badge badge-${task.priority}`;
