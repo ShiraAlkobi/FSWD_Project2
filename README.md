@@ -1,49 +1,44 @@
 # FSWD_Project3
-Study Flow – Smart Study Planner (Full-Stack Simulation)
-Study Flow is a comprehensive task management web application designed for students. This project demonstrates a robust Full-Stack architecture, implementing a simulated client-server environment, network latency, and persistent storage.
+Study Flow – Smart Study Planner (Full-Stack Simulation) 👥 Collaboration & Authorship This project was developed in full, equal collaboration by [Your Name] and Shira Alkobi. Throughout the development process, we worked closely on every module. We frequently utilized Pair Programming techniques, often developing and debugging from a single workstation to ensure architectural consistency and shared logic. Whether the code was pushed from one GitHub account or the other, every feature reflects our combined effort and mutual problem-solving.
 
-🚀 Key Features
-Complete CRUD Operations: Create, Read, Update, and Delete study tasks.
+🚀 Key Features Complete CRUD Operations: Create, Read, Update, and Delete study tasks.
 
-Advanced Filtering & Search: Filter tasks by priority (High/Medium/Low) or search by title and subject.
+Advanced Filtering & Search: Real-time search by title or subject and filtering by priority levels.
 
-Dynamic Dashboard: Real-time statistics (Total/Pending/Completed) and an urgent tasks panel.
+Dynamic Dashboard: Live statistics (Total/Pending/Completed) and an urgent tasks panel to keep students on track.
 
-Interactive Calendar View: Visual representation of deadlines with task indicators.
+Interactive Calendar View: A visual deadline tracker with color-coded task indicators.
 
-User Authentication: Fully implemented Login and Registration system.
+User Authentication: Secure registration and login system.
 
-Session Persistence: Uses cookies to maintain user sessions across page refreshes.
+Session Persistence: Implementation of cookie-based sessions to keep users logged in across refreshes.
 
-🛠️ Technical Architecture
-This project is unique because it doesn't just use a frontend; it simulates an entire enterprise-level ecosystem:
+🛠️ Technical Architecture This project demonstrates a deep understanding of full-stack systems by simulating an entire enterprise ecosystem within the browser:
 
-Frontend (UI Layer): Built with pure JavaScript (ES6+), HTML5, and CSS3. It uses a template-based navigation system to simulate a Single Page Application (SPA).
+Frontend Layer: A Single Page Application (SPA) architecture built with vanilla JavaScript (ES6+), HTML5, and CSS3, using a template-based navigation system.
 
-Network Layer (FAJAX): A custom-built FXMLHttpRequest class that simulates real-world network conditions, including:
+Network Layer (FAJAX): A custom-built simulation of the XMLHttpRequest object (FAJAX) that introduces:
 
-Simulated Latency: Random delays (1-3s) for every request.
+Simulated Latency: Random delays (1-3s) to mimic real-world server response times.
 
-Packet Loss: Configurable drop rates to test system resilience and error handling.
+Packet Loss: A configurable "drop rate" to test how the frontend handles network failures.
 
-Backend (Server Layer): * AuthServer: Handles registration, login, and secure cookie generation.
+Backend Layer: Simulated Node.js-style servers (AuthServer and TasksServer) that handle routing, data validation, and logic.
 
-TasksServer: Manages business logic, data validation, and routing.
+Database Layer: A simulated relational database managed via LocalStorage, featuring specialized controllers for users and tasks.
 
-Database Layer: A simulated relational database using LocalStorage, with separate modules for UsersDB and TasksDB.
+💻 Technologies Used Language: JavaScript (ES6+)
 
-💻 Technologies Used
-Language: JavaScript (ES6+)
-
-Styles: CSS3 (Custom properties, Flexbox, Grid)
+Styling: CSS3 (Custom properties, Flexbox, Grid)
 
 Storage: LocalStorage API & Cookie Management
 
-Design Pattern: MVC-inspired architecture with clear separation of concerns.
+Architecture: Modular MVC (Model-View-Controller) design.
 
-📸 How to Run
-Clone the repository.
+🧠 Core Competencies Demonstrated Asynchronous Flow: Managing complex data lifecycles using Promises and Async/Await.
 
-Open index2.html in any modern web browser.
+Full-Stack Data Flow: Implementing the complete journey of a request from UI input to database persistence.
 
-Optional: Open index.html to access the Backend Test Suite, where you can configure network drop rates and monitor raw API responses.
+Resilient Programming: Designing frontend logic that gracefully handles simulated network errors and timeouts.
+
+Collaboration: Demonstrating the ability to work in a synchronized team environment using Git.
